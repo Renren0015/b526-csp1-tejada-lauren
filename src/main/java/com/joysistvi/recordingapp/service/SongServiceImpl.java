@@ -2,16 +2,18 @@ package com.joysistvi.recordingapp.service;
 
 import com.joysistvi.recordingapp.model.Song;
 import com.joysistvi.recordingapp.repository.SongRepository;
+import com.joysistvi.recordingapp.repository.AlbumRepository;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class SongServiceImpl implements SongService {
     private final SongRepository songRepository;
+    private final AlbumRepository albumRepository;
 
-    public SongServiceImpl(SongRepository songRepository) {
+    public SongServiceImpl(SongRepository songRepository, AlbumRepository albumRepository) {
         this.songRepository = songRepository;
+        this.albumRepository = albumRepository;
     }
 
     @Override
@@ -29,6 +31,10 @@ public class SongServiceImpl implements SongService {
         if (!isValidSongInput(title, genre, length, albumId)) {
             return false;
         }
+        if (!isActiveAlbum(albumId)) {
+            System.out.println("Validation Error: Selected album does not exist or is archived.");
+            return false;
+        }
         return songRepository.save(new Song(0, title.trim(), genre.trim(), length.trim(), albumId, null));
     }
 
@@ -39,6 +45,10 @@ public class SongServiceImpl implements SongService {
             return false;
         }
         if (!isValidSongInput(title, genre, length, albumId)) {
+            return false;
+        }
+        if (!isActiveAlbum(albumId)) {
+            System.out.println("Validation Error: Selected album does not exist or is archived.");
             return false;
         }
         return songRepository.update(new Song(id, title.trim(), genre.trim(), length.trim(), albumId, null));
@@ -93,6 +103,11 @@ public class SongServiceImpl implements SongService {
             return null;
         }
         return songRepository.findById(id);
+    }
+
+    private boolean isActiveAlbum(int albumId) {
+        com.joysistvi.recordingapp.model.Album album = albumRepository.findById(albumId);
+        return album != null && !album.isArchived();
     }
 
     private boolean isValidSongInput(String title, String genre, String length, int albumId) {

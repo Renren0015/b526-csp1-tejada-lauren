@@ -45,12 +45,12 @@ public class App {
 
         // 2. Wire Album (Repository -> Service -> View)
         AlbumRepository albumRepository = new AlbumRepositoryImpl(db);
-        AlbumService albumService = new AlbumServiceImpl(albumRepository);
+        AlbumService albumService = new AlbumServiceImpl(albumRepository, artistRepository);
         AlbumView albumView = new AlbumView(albumService, scanner);
 
         // 3. Wire Song (Repository -> Service -> View)
         SongRepository songRepository = new SongRepositoryImpl(db);
-        SongService songService = new SongServiceImpl(songRepository);
+        SongService songService = new SongServiceImpl(songRepository, albumRepository);
         SongView songView = new SongView(songService, scanner);
 
         App app = new App(scanner, artistView, albumView, songView);
