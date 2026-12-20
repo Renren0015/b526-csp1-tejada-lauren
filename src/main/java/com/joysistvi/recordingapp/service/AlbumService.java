@@ -12,5 +12,5 @@ public interface AlbumService {
     boolean archiveAlbum(int id);
     boolean restoreAlbum(int id);
     List<Album> searchAlbums(String keyword);
-    Album findById(int id);
+    Album getAlbumById(int id);
 }

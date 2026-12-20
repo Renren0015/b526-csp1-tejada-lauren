@@ -17,13 +17,14 @@ public class AlbumView {
     public void handleMenu() {
         while (true) {
             System.out.println("\n=== MANAGE ALBUMS ===");
-            System.out.println("1. View All Albums");
+            System.out.println("1. View Active Albums");
             System.out.println("2. Create Album");
             System.out.println("3. Update Album");
             System.out.println("4. Search Album");
             System.out.println("5. Archive Album");
             System.out.println("6. Restore Album");
             System.out.println("7. Delete Album");
+            System.out.println("8. View Archived Albums");
             System.out.println("0. Back");
 
             int choice = promptForInt("Choose an option: ");
@@ -56,6 +57,10 @@ public class AlbumView {
                     promptDeleteAlbum();
                     pressEnterToContinue();
                 }
+                case 8 -> {
+                    displayArchivedAlbums();
+                    pressEnterToContinue();
+                }
                 case 0 -> { return; }
                 default -> {
                     System.out.println("Invalid option. Please try again.");
@@ -68,6 +73,10 @@ public class AlbumView {
 
     public void displayAllAlbums() {
         printAlbumTable("\n----- Active Albums -----", albumService.getAllActiveAlbums(), "No active albums found.");
+    }
+
+    public void displayArchivedAlbums() {
+        printAlbumTable("\n----- Archived Albums -----", albumService.getAllArchivedAlbums(), "No archived albums found.");
     }
 
     public void promptCreateAlbum() {
@@ -89,7 +98,7 @@ public class AlbumView {
         System.out.println("\n=== UPDATE Album ===");
         displayAllAlbums();
         int id = promptForInt("Enter Album ID to update: ");
-        Album existingAlbum = albumService.findById(id);
+        Album existingAlbum = albumService.getAlbumById(id);
 
         if (existingAlbum == null) {
             System.out.println("Album with ID " + id + " not found.");
@@ -100,12 +109,11 @@ public class AlbumView {
         int year = promptOptionalInt("Release Year", existingAlbum.getYear());
         int artistId = promptOptionalInt("Artist ID", existingAlbum.getArtistId());
 
-        existingAlbum.setName(name);
-        existingAlbum.setYear(year);
-        existingAlbum.setArtistId(artistId);
-
-        albumService.updateAlbum(id, name, year, artistId);
-        System.out.println("Album updated successfully.");
+        if (albumService.updateAlbum(id, name, year, artistId)) {
+            System.out.println("Album updated successfully.");
+        } else {
+            System.out.println("Failed to update album.");
+        }
     }
 
     public void promptDeleteAlbum() {
@@ -137,11 +145,11 @@ public class AlbumView {
     public void promptRestoreAlbum() {
         System.out.println("\n=== RESTORE Album ===");
         List<Album> archivedAlbums = albumService.getAllArchivedAlbums();
-        printAlbumTable("\n----- Archived Albums -----", archivedAlbums, "No archived albums found.");
-
         if (archivedAlbums == null || archivedAlbums.isEmpty()) {
+            System.out.println("There are no archived albums to restore.");
             return;
         }
+        displayArchivedAlbums();
 
         int id = promptForInt("Enter album ID to restore: ");
         boolean restored = albumService.restoreAlbum(id);
@@ -163,38 +171,40 @@ public class AlbumView {
     }
 
     private void printAlbumTable(String header, List<Album> albums, String emptyMessage) {
-        String border = "+------+---------------------------+";
+        String border = "+------+---------------------------+------+----------------------+";
 
         System.out.println("\n" + header);
         System.out.println(border);
-        System.out.printf("| %-4s | %-25s |%n", "ID", "Album Name");
+        System.out.printf("| %-4s | %-25s | %-4s | %-20s |%n", "ID", "Album Name", "Year", "Artist");
         System.out.println(border);
 
         if (albums == null || albums.isEmpty()) {
             String message = (emptyMessage != null && !emptyMessage.isEmpty())
                     ? emptyMessage
-                    : "No artists found.";
-            System.out.printf("| %-32s |%n", truncate(message, 32));
+                    : "No albums found.";
+            System.out.printf("| %-62s |%n", truncate(message, 62));
             System.out.println(border);
             return;
         }
 
         for (Album album : albums) {
             String name = album.getName() != null ? album.getName() : "";
-            System.out.printf("| %-4d | %-25s |%n", album.getId(), truncate(name, 25));
+            String artist = album.getArtistName() != null ? album.getArtistName() : "";
+            System.out.printf("| %-4d | %-25s | %-4d | %-20s |%n",
+                    album.getId(), truncate(name, 25), album.getYear(), truncate(artist, 20));
         }
 
         System.out.println(border);
     }
 
-    // Para sa String fields: blank / Enter = retain current value
+    // For String fields: blank / Enter = keep current value
     private String promptOptionalString(String label, String currentValue) {
         System.out.print(label + " [" + currentValue + "] (Enter to keep): ");
         String input = scanner.nextLine().trim();
         return input.isEmpty() ? currentValue : input;
     }
 
-    // Para sa int fields (hal. length, releaseYear, ID): blank / Enter = retain current value
+    // For int fields: blank / Enter = keep current value
     private int promptOptionalInt(String label, int currentValue) {
         while (true) {
             System.out.print(label + " [" + currentValue + "] (Enter to keep): ");

@@ -6,6 +6,7 @@ public class Album {
     private int year;
     private int artistId;
     private String artistName;
+    private boolean archived;
 
 
     public Album() {
@@ -18,6 +19,11 @@ public class Album {
         this.artistId = artistId;
         this.artistName = artistName;
 
+    }
+
+    public Album(int id, String name, int year, int artistId, String artistName, boolean archived) {
+        this(id, name, year, artistId, artistName);
+        this.archived = archived;
     }
 
     public Album(String name, int year, int artistId) {
@@ -67,5 +73,11 @@ public class Album {
         this.artistName = artistName;
     }
 
+    public boolean isArchived() {
+        return archived;
+    }
 
+    public void setArchived(boolean archived) {
+        this.archived = archived;
+    }
 }

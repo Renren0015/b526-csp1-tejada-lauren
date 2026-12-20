@@ -24,6 +24,7 @@ public class SongView {
             System.out.println("5. Archive Song");
             System.out.println("6. Restore Song");
             System.out.println("7. Delete Song");
+            System.out.println("8. View Archived Songs");
             System.out.println("0. Back");
 
             int choice = promptForInt("Choose an option: ");
@@ -56,6 +57,10 @@ public class SongView {
                     promptDeleteSong();
                     pressEnterToContinue();
                     break;
+                case 8:
+                    displayArchivedSongs();
+                    pressEnterToContinue();
+                    break;
                 case 0:
                     return;
                 default:
@@ -68,6 +73,10 @@ public class SongView {
 
     public void displayAllSongs() {
         printSongListTable("----- Active Songs -----", songService.getAllActiveSongs());
+    }
+
+    public void displayArchivedSongs() {
+        printSongListTable("----- Archived Songs -----", songService.getAllArchivedSongs());
     }
 
     public void promptCreateSong() {
@@ -91,7 +100,7 @@ public class SongView {
         System.out.println("\n=== UPDATE SONG ===");
         displayAllSongs();
         int id = promptForInt("Enter Song ID to update: ");
-        Song existingSong = songService.findById(id);
+        Song existingSong = songService.getSongById(id);
 
         if (existingSong == null) {
             System.out.println("Song with ID " + id + " not found.");
@@ -103,17 +112,11 @@ public class SongView {
         String length = promptOptionalString("Length (e.g. 03:45)", existingSong.getLength());
         int albumId = promptOptionalInt("Album ID", existingSong.getAlbumId());
 
-        // Kung individual parameters ang tinatanggap ng songService.updateSong mo:
-        songService.updateSong(id, title, genre, length, albumId);
-
-        // O kung Song object ang tinatanggap ng songService.updateSong mo:
-        // existingSong.setTitle(title);
-        // existingSong.setGenre(genre);
-        // existingSong.setLength(length);
-        // existingSong.setAlbumId(albumId);
-        // songService.updateSong(existingSong);
-
-        System.out.println("Song updated successfully.");
+        if (songService.updateSong(id, title, genre, length, albumId)) {
+            System.out.println("Song updated successfully.");
+        } else {
+            System.out.println("Failed to update song.");
+        }
     }
 
     public void promptSearchSongs() {
@@ -125,6 +128,7 @@ public class SongView {
 
     public void promptArchiveSong() {
         System.out.println("\n--- Archive Song ---");
+        displayAllSongs();
         int id = promptForInt("Enter song ID to archive: ");
         if (songService.archiveSong(id)) {
             System.out.println("Song archived successfully.");
@@ -136,11 +140,11 @@ public class SongView {
     public void promptRestoreSong() {
         System.out.println("\n--- Restore Song ---");
         List<Song> archived = songService.getAllArchivedSongs();
-        if (archived.isEmpty()) {
-            System.out.println("No archived songs found.");
+        if (archived == null || archived.isEmpty()) {
+            System.out.println("There are no archived songs to restore.");
             return;
         }
-        printSongListTable("----- Archived Songs -----", archived);
+        displayArchivedSongs();
         int id = promptForInt("Enter song ID to restore: ");
         if (songService.restoreSong(id)) {
             System.out.println("Song restored successfully.");
@@ -151,6 +155,7 @@ public class SongView {
 
     public void promptDeleteSong() {
         System.out.println("\n--- Delete Song ---");
+        displayAllSongs();
         int id = promptForInt("Enter song ID to delete permanently: ");
         if (songService.deleteSong(id)) {
             System.out.println("Song deleted successfully.");
@@ -159,14 +164,14 @@ public class SongView {
         }
     }
 
-    // Para sa String fields: blank / Enter = retain current value
+    // For String fields: blank / Enter = keep current value
     private String promptOptionalString(String label, String currentValue) {
         System.out.print(label + " [" + currentValue + "] (Enter to keep): ");
         String input = scanner.nextLine().trim();
         return input.isEmpty() ? currentValue : input;
     }
 
-    // Para sa int fields (hal. length, releaseYear, ID): blank / Enter = retain current value
+    // For int fields: blank / Enter = keep current value
     private int promptOptionalInt(String label, int currentValue) {
         while (true) {
             System.out.print(label + " [" + currentValue + "] (Enter to keep): ");

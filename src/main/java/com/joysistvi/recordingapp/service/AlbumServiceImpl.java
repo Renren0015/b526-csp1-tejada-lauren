@@ -81,10 +81,10 @@ public class AlbumServiceImpl implements AlbumService {
         return results != null ? results : new ArrayList<>();
     }
 
-    // Sa AlbumServiceImpl
     @Override
-    public Album findById(int id) {
+    public Album getAlbumById(int id) {
         if (id <= 0) {
+            System.out.println("Validation Error: Album ID must be greater than 0.");
             return null;
         }
         return albumRepository.findById(id);

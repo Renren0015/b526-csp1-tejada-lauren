@@ -7,6 +7,7 @@ public class Song {
     private String length;
     private int albumId;
     private String albumName;
+    private boolean archived;
 
 
     public Song() {
@@ -19,6 +20,11 @@ public class Song {
         this.length = length;
         this.albumId = albumId;
         this.albumName = albumName;
+    }
+
+    public Song(int id, String title, String genre, String length, int albumId, String albumName, boolean archived) {
+        this(id, title, genre, length, albumId, albumName);
+        this.archived = archived;
     }
 
     public Song(String title, String genre, String length, int albumId, String albumName) {
@@ -78,5 +84,11 @@ public class Song {
         this.albumName = albumName;
     }
 
+    public boolean isArchived() {
+        return archived;
+    }
 
+    public void setArchived(boolean archived) {
+        this.archived = archived;
+    }
 }
