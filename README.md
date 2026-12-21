@@ -1,6 +1,6 @@
-# 🎵 RecordingApp
+# 🎵 RecordingStudioConsoleApp
 
-A Java console application for managing a recording app's catalog of **artists, albums, songs, users, and playlists**. Built with **JDBC and MySQL** using a **3-tier architecture**, as my final project for the **Programming (Java) NC III** course.
+A Java console application for managing a recording studio's catalog of **artists, albums, songs, users, and playlists**. Built with **JDBC and MySQL** using a **3-tier architecture**, as my final project for the **Programming (Java) NC III** course.
 
 ---
 
@@ -52,6 +52,8 @@ A Java console application for managing a recording app's catalog of **artists, 
 ---
 
 ## Architecture
+
+![Three-tier application architecture](screenshots/architecture-diagram.png)
 
 ```
 Presentation (cliview)   Scanner input, System.out output
@@ -116,7 +118,11 @@ erDiagram
 
 ---
 
+![Database entity relationship diagram](screenshots/database-erd.png)
+
 ## Use Cases
+
+![Recording Studio application use case diagram](screenshots/use_case_diagram.png)
 
 **Both actors:** Login, browse and manage their own playlist
 
@@ -201,6 +207,8 @@ java -jar target/b526-csp1-tejada-lauren-1.0-SNAPSHOT.jar
 
 ## Sample Usage
 
+![User walkthrough](screenshots/user_walkthrough.png)
+
 ```
 === RECORDING STUDIO APP ===
 1. Login
@@ -263,4 +271,6 @@ GitHub: [@Renren0015](https://github.com/Renren0015) | B526
 
 ## Acknowledgements
 
-- Course instructor: Jareth Ronquillo, Joysis Tech Voc Inc.
+- Course instructor: Pogi na Instructor Mr. Jareth Ronquillo, Joysis Tech Voc Inc.
+
+![Sir Jareth Ronquillo](screenshots/sir_jareth.jpg)
