@@ -1,6 +1,6 @@
-# 🎵 RecordingStudioConsoleApp
+# 🎵 RecordingApp
 
-A Java console application for managing a recording studio's catalog of **artists, albums, songs, users, and playlists**. Built with **JDBC and MySQL** using a **3-tier architecture**, as my final project for the **Programming (Java) NC III** course.
+A Java console application for managing a recording app's catalog of **artists, albums, songs, users, and playlists**. Built with **JDBC and MySQL** using a **3-tier architecture**, as my final project for the **Programming (Java) NC III** course.
 
 ---
 
