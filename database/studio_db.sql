@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 21, 2026 at 11:38 AM
+-- Generation Time: Dec 21, 2026 at 12:44 PM
 -- Server version: 10.11.19-MariaDB
 -- PHP Version: 8.5.13
 
@@ -89,19 +89,21 @@ CREATE TABLE `playlists` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL,
   `date_created` timestamp NOT NULL DEFAULT current_timestamp(),
-  `user_id` int(11) NOT NULL
+  `user_id` int(11) NOT NULL,
+  `is_archived` tinyint(4) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `playlists`
 --
 
-INSERT INTO `playlists` (`id`, `name`, `date_created`, `user_id`) VALUES
-(1, 'OPM Essentials', '2026-12-16 18:00:42', 1),
-(2, 'Throwback Rock', '2026-12-15 18:00:42', 2),
-(3, 'Heartbreak Hours', '2026-12-14 18:00:42', 3),
-(4, 'Chill Vibes', '2026-12-13 18:00:42', 4),
-(5, 'Road Trip OPM', '2026-12-12 18:00:42', 5);
+INSERT INTO `playlists` (`id`, `name`, `date_created`, `user_id`, `is_archived`) VALUES
+(1, 'OPM Essentials', '2026-12-16 10:00:42', 1, 0),
+(2, 'Throwback Rock', '2026-12-15 10:00:42', 2, 0),
+(3, 'Heartbreak Hours', '2026-12-14 10:00:42', 3, 0),
+(4, 'Chill Vibes', '2026-12-13 10:00:42', 4, 0),
+(5, 'Best Road Trip OPM', '2026-12-12 10:00:42', 5, 0),
+(7, 'Ren Playlist', '2026-12-21 11:19:44', 6, 0);
 
 -- --------------------------------------------------------
 
@@ -110,7 +112,6 @@ INSERT INTO `playlists` (`id`, `name`, `date_created`, `user_id`) VALUES
 --
 
 CREATE TABLE `playlist_songs` (
-  `id` int(11) NOT NULL,
   `playlist_id` int(11) NOT NULL,
   `song_id` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -119,22 +120,23 @@ CREATE TABLE `playlist_songs` (
 -- Dumping data for table `playlist_songs`
 --
 
-INSERT INTO `playlist_songs` (`id`, `playlist_id`, `song_id`) VALUES
-(1, 3, 3),
-(2, 3, 4),
-(3, 3, 5),
-(4, 2, 1),
-(5, 2, 2),
-(6, 2, 5),
-(7, 5, 3),
-(8, 5, 5),
-(9, 5, 2),
-(10, 4, 3),
-(11, 4, 4),
-(12, 4, 5),
-(13, 1, 2),
-(14, 1, 5),
-(15, 1, 1);
+INSERT INTO `playlist_songs` (`playlist_id`, `song_id`) VALUES
+(1, 1),
+(1, 2),
+(1, 5),
+(2, 1),
+(2, 2),
+(2, 5),
+(2, 25),
+(3, 3),
+(3, 4),
+(3, 5),
+(4, 3),
+(4, 4),
+(4, 5),
+(5, 2),
+(5, 3),
+(5, 5);
 
 -- --------------------------------------------------------
 
@@ -201,13 +203,12 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `username`, `password`, `email`, `role`, `created_at`, `is_archived`) VALUES
-(1, 'renren', 'renren', 'renren@gmail.com', 'ADMIN', '2026-12-16 17:58:34', 0),
-(2, 'renren1', 'renren1', 'renren1@gmail.com', 'USER', '2026-12-15 17:58:34', 0),
-(3, 'renren2', 'renren2', 'renren2@gmail.com', 'USER', '2026-12-14 17:58:34', 0),
-(4, 'renren3', 'renren3', 'renren3@gmail.com', 'USER', '2026-12-13 17:58:34', 0),
-(5, 'renren4', 'renren4', 'renren4@gmail.com', 'USER', '2026-12-12 17:58:34', 0),
-(6, 'winter', '$2a$10$G.gg0FryRnKZTG0NWjmszOiKeSRfRjEK/YGaYaSZ75ZCMk72ansKC', 'winter@gmail.com', 'USER', '2026-12-19 01:41:25', 0),
-(7, 'admin', '$2a$10$JN/b9zSpoTbH.fdm8hL.cew/axHXPtuXNBkzlpRazhthc9NyVUyPi', 'admin@gmail.com', 'ADMIN', '2026-12-21 01:58:32', 0);
+(1, 'admin', '$2a$10$LCihgl0j.csy4xAIcKvjTefEj5n9p9IwUrx.qZ.d235qK/qaGDB5O', 'admin@gmail.com', 'ADMIN', '2026-12-21 11:08:25', 0),
+(2, 'user1', '$2a$10$3.6FwX/ufBEAhsW2dQPlCuhRAlIBeDxkrlPSvO.zYWWEt0A4VIm4C', 'user1@gmail.com', 'USER', '2026-12-21 11:08:25', 0),
+(3, 'user2', '$2a$10$qhL3YCxT7ViGYoWs691z7eZyS/5cu81ZjObGVbc7AXSH3qeD33nXO', 'user2@gmail.com', 'USER', '2026-12-21 11:08:25', 0),
+(4, 'user3', '$2a$10$gPhnW6DKGqri8pRstuqs2.NnHlF78zGUG3f./YX3V0/8hTUjnlzeK', 'user3@gmail.com', 'USER', '2026-12-21 11:08:25', 0),
+(5, 'user4', '$2a$10$QS1DLrwa.eCOJwpv8Zg.luc2HUWW4zhlLssoaJw3/7/SZBnyX/u/a', 'user4@gmail.com', 'USER', '2026-12-21 11:08:25', 0),
+(6, 'renren', '$2a$10$sPGehe6UnXtqRpzBdmj.Ru8EZB3CdKbR2u51MwdJQ0GO1ZTjdZIS.', 'ren@gmail.com', 'USER', '2026-12-21 11:18:41', 0);
 
 --
 -- Indexes for dumped tables
@@ -237,8 +238,7 @@ ALTER TABLE `playlists`
 -- Indexes for table `playlist_songs`
 --
 ALTER TABLE `playlist_songs`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `fk_playlist_songs_playlist_id` (`playlist_id`),
+  ADD PRIMARY KEY (`playlist_id`,`song_id`),
   ADD KEY `fk_playlist_songs_song_id` (`song_id`);
 
 --
@@ -253,7 +253,8 @@ ALTER TABLE `songs`
 --
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `username` (`username`,`email`);
+  ADD UNIQUE KEY `username` (`username`),
+  ADD UNIQUE KEY `email` (`email`);
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -275,25 +276,19 @@ ALTER TABLE `artists`
 -- AUTO_INCREMENT for table `playlists`
 --
 ALTER TABLE `playlists`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
-
---
--- AUTO_INCREMENT for table `playlist_songs`
---
-ALTER TABLE `playlist_songs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `songs`
 --
 ALTER TABLE `songs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- Constraints for dumped tables
@@ -315,8 +310,8 @@ ALTER TABLE `playlists`
 -- Constraints for table `playlist_songs`
 --
 ALTER TABLE `playlist_songs`
-  ADD CONSTRAINT `fk_playlist_songs_playlist_id` FOREIGN KEY (`playlist_id`) REFERENCES `playlists` (`id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_playlist_songs_song_id` FOREIGN KEY (`song_id`) REFERENCES `songs` (`id`) ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_playlist_songs_playlist_id` FOREIGN KEY (`playlist_id`) REFERENCES `playlists` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_playlist_songs_song_id` FOREIGN KEY (`song_id`) REFERENCES `songs` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `songs`
