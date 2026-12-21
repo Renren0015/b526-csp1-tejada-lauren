@@ -14,8 +14,12 @@ public class UserView {
         this.scanner = scanner;
     }
 
-    public void handleMenu() {
+    private int currentUserId;
+
+    public void handleMenu(int currentUserId) {
+        this.currentUserId = currentUserId;
         while (true) {
+            clearScreen();
             System.out.println("\n=== USERS MANAGEMENT ===");
             System.out.println("1. View All Active Users");
             System.out.println("2. Create User");
@@ -34,6 +38,7 @@ public class UserView {
                     break;
                 case 2:
                     promptCreateUser();
+                    displayAllUsers();
                     pressEnterToContinue();
                     break;
                 case 3:
@@ -118,10 +123,18 @@ public class UserView {
         System.out.println("\n=== ARCHIVE User ===");
         displayAllUsers();
         int id = promptForInt("Enter user ID to archive: ");
+        if (id == currentUserId) {
+            System.out.println("You cannot archive your own account.");
+            return;
+        }
+        if (!confirm("Archive user ID " + id + "?")) {
+            return;
+        }
 
         boolean archived = userService.archiveUser(id);
         if (archived) {
             System.out.println("User ID " + id + " archived successfully!");
+            displayAllUsers();
         } else {
             System.out.println("No user archived (check ID or input).");
         }
@@ -140,6 +153,7 @@ public class UserView {
         boolean restored = userService.restoreUser(id);
         if (restored) {
             System.out.println("User ID " + id + " restored successfully!");
+            displayAllUsers();
         } else {
             System.out.println("No archived user restored (check ID or input).");
         }
@@ -149,12 +163,20 @@ public class UserView {
         System.out.println("\n=== DELETE User ===");
         displayAllUsers();
         int id = promptForInt("Enter user ID to permanently delete: ");
+        if (id == currentUserId) {
+            System.out.println("You cannot delete your own account.");
+            return;
+        }
+        if (!confirm("Permanently delete user ID " + id + "?")) {
+            return;
+        }
 
         boolean deleted = userService.deleteUser(id);
         if (deleted) {
             System.out.println("User ID " + id + " deleted successfully!");
+            displayAllUsers();
         } else {
-            System.out.println("No user deleted (check ID or input).");
+            System.out.println("No user deleted. Check the ID, or delete this user's playlist first.");
         }
     }
 
@@ -203,6 +225,20 @@ public class UserView {
         return text.substring(0, maxLength - 3) + "...";
     }
 
+    private boolean confirm(String question) {
+        System.out.print(question + " (Y/N): ");
+        boolean yes = scanner.nextLine().trim().equalsIgnoreCase("Y");
+        if (!yes) {
+            System.out.println("Cancelled. No changes made.");
+        }
+        return yes;
+    }
+
+    private void clearScreen() {
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
+    }
+
     private void pressEnterToContinue() {
         System.out.print("\nPress Enter to continue...");
         scanner.nextLine();
@@ -235,6 +271,11 @@ public class UserView {
         String email = promptOptionalString("Email", existingUser.getEmail());
         String role = promptOptionalString("Role (ADMIN/USER)", existingUser.getRole());
 
+        if (id == currentUserId && !role.equalsIgnoreCase("ADMIN")) {
+            System.out.println("You cannot remove your own ADMIN role.");
+            return;
+        }
+
         System.out.print("Password (Enter to keep current): ");
         String rawPassword = scanner.nextLine().trim();
         String password = rawPassword.isEmpty() ? existingUser.getPassword() : rawPassword;
@@ -242,6 +283,7 @@ public class UserView {
         boolean updated = userService.updateUser(id, username, password, email, role);
         if (updated) {
             System.out.println("User updated successfully.");
+            displayAllUsers();
         } else {
             System.out.println("User update failed.");
         }

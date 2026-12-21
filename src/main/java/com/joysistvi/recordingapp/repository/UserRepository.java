@@ -15,4 +15,6 @@ public interface UserRepository {
     boolean restoreById(int id);
     List<User> searchByUsername(String keyword);
     User findById(int id);
+    boolean existsByUsername(String username, int excludeId);
+    boolean existsByEmail(String email, int excludeId);
 }

@@ -16,6 +16,7 @@ public class SongView {
 
     public void handleMenu() {
         while (true) {
+            clearScreen();
             System.out.println("\n=== SONG MANAGEMENT ===");
             System.out.println("1. View All Active Songs");
             System.out.println("2. Create Song");
@@ -88,6 +89,7 @@ public class SongView {
 
         if (songService.createSong(title, genre, length, albumId)) {
             System.out.println("Song created successfully.");
+            displayAllSongs();
         } else {
             System.out.println("Failed to create song.");
         }
@@ -112,6 +114,7 @@ public class SongView {
         boolean updated = songService.updateSong(id, title, genre, length, albumId);
         if (updated) {
             System.out.println("Song updated successfully.");
+            displayAllSongs();
         } else {
             System.out.println("Song update failed.");
         }
@@ -128,10 +131,14 @@ public class SongView {
         System.out.println("\n--- Archive Song ---");
         displayAllSongs();
         int id = promptForInt("Enter song ID to archive: ");
+        if (!confirm("Archive song ID " + id + "?")) {
+            return;
+        }
         if (songService.archiveSong(id)) {
             System.out.println("Song archived successfully.");
+            displayAllSongs();
         } else {
-            System.out.println("Failed to archive song.");
+            System.out.println("No song archived. No song found with ID " + id + ".");
         }
     }
 
@@ -145,8 +152,9 @@ public class SongView {
         int id = promptForInt("Enter song ID to restore: ");
         if (songService.restoreSong(id)) {
             System.out.println("Song restored successfully.");
+            displayAllSongs();
         } else {
-            System.out.println("Failed to restore song.");
+            System.out.println("No song restored. No archived song found with ID " + id + ".");
         }
     }
 
@@ -154,10 +162,14 @@ public class SongView {
         System.out.println("\n--- Delete Song ---");
         displayAllSongs();
         int id = promptForInt("Enter song ID to delete permanently: ");
+        if (!confirm("Permanently delete song ID " + id + "?")) {
+            return;
+        }
         if (songService.deleteSong(id)) {
             System.out.println("Song deleted successfully.");
+            displayAllSongs();
         } else {
-            System.out.println("Failed to delete song.");
+            System.out.println("No song deleted. Check that ID " + id + " exists.");
         }
     }
 
@@ -194,7 +206,7 @@ public class SongView {
         System.out.println(border);
 
         if (songs == null || songs.isEmpty()) {
-            System.out.printf("| %-84s |%n", truncate("No songs found.", 84));
+            System.out.printf("| %-82s |%n", truncate("No songs found.", 82));
             System.out.println(border);
             return;
         }
@@ -226,6 +238,20 @@ public class SongView {
             return text.substring(0, maxLength);
         }
         return text.substring(0, maxLength - 3) + "...";
+    }
+
+    private boolean confirm(String question) {
+        System.out.print(question + " (Y/N): ");
+        boolean yes = scanner.nextLine().trim().equalsIgnoreCase("Y");
+        if (!yes) {
+            System.out.println("Cancelled. No changes made.");
+        }
+        return yes;
+    }
+
+    private void clearScreen() {
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
     }
 
     private void pressEnterToContinue() {

@@ -16,6 +16,7 @@ public class AlbumView {
 
     public void handleMenu() {
         while (true) {
+            clearScreen();
             System.out.println("\n=== MANAGE ALBUMS ===");
             System.out.println("1. View All Albums");
             System.out.println("2. Create Album");
@@ -80,6 +81,7 @@ public class AlbumView {
         boolean created = albumService.createAlbum(name, year, artistId);
         if (created) {
             System.out.println("Album '" + name.trim() + "' created successfully!");
+            displayAllAlbums();
         } else {
             System.out.println("Failed to create album.");
         }
@@ -107,6 +109,7 @@ public class AlbumView {
         boolean updated = albumService.updateAlbum(id, name, year, artistId);
         if (updated) {
             System.out.println("Album updated successfully.");
+            displayAllAlbums();
         } else {
             System.out.println("Album update failed.");
         }
@@ -116,10 +119,14 @@ public class AlbumView {
         System.out.println("\n=== DELETE Album ===");
         displayAllAlbums();
         int id = promptForInt("Enter album ID to delete: ");
+        if (!confirm("Permanently delete album ID " + id + "?")) {
+            return;
+        }
 
         boolean deleted = albumService.deleteAlbum(id);
         if (deleted) {
             System.out.println("Album ID " + id + " deleted successfully!");
+            displayAllAlbums();
         } else {
             System.out.println("No album deleted (check ID or linked songs).");
         }
@@ -129,10 +136,14 @@ public class AlbumView {
         System.out.println("\n=== ARCHIVE Album ===");
         displayAllAlbums();
         int id = promptForInt("Enter album ID to archive: ");
+        if (!confirm("Archive album ID " + id + "?")) {
+            return;
+        }
 
         boolean archived = albumService.archiveAlbum(id);
         if (archived) {
             System.out.println("Album ID " + id + " archived successfully!");
+            displayAllAlbums();
         } else {
             System.out.println("No album archived (check ID or input).");
         }
@@ -150,6 +161,7 @@ public class AlbumView {
         boolean restored = albumService.restoreAlbum(id);
         if (restored) {
             System.out.println("Album ID " + id + " restored successfully!");
+            displayAllAlbums();
         } else {
             System.out.println("No archived album restored (check ID or input).");
         }
@@ -230,6 +242,20 @@ public class AlbumView {
             return text.substring(0, maxLength);
         }
         return text.substring(0, maxLength - 3) + "...";
+    }
+
+    private boolean confirm(String question) {
+        System.out.print(question + " (Y/N): ");
+        boolean yes = scanner.nextLine().trim().equalsIgnoreCase("Y");
+        if (!yes) {
+            System.out.println("Cancelled. No changes made.");
+        }
+        return yes;
+    }
+
+    private void clearScreen() {
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
     }
 
     private void pressEnterToContinue() {

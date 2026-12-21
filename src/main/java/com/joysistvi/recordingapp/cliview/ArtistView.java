@@ -17,6 +17,7 @@ public class ArtistView {
 
     public void handleMenu() {
         while (true) {
+            clearScreen();
             System.out.println("\n=== ARTIST MANAGEMENT ===");
             System.out.println("1. View All Active Artists");
             System.out.println("2. Create Artist");
@@ -80,6 +81,7 @@ public class ArtistView {
         boolean created = artistService.createArtist(name);
         if (created) {
             System.out.println("Artist '" + name.trim() + "' created successfully!");
+            displayAllArtists();
         } else {
             System.out.println("Failed to create artist.");
         }
@@ -123,10 +125,14 @@ public class ArtistView {
         System.out.println("\n=== DELETE Artist ===");
         displayAllArtists();
         int id = promptForInt("Enter artist ID to delete: ");
+        if (!confirm("Permanently delete artist ID " + id + "?")) {
+            return;
+        }
 
         boolean deleted = artistService.deleteArtist(id);
         if (deleted) {
             System.out.println("Artist ID " + id + " deleted successfully!");
+            displayAllArtists();
         } else {
             System.out.println("No artist deleted (check ID or linked albums).");
         }
@@ -136,10 +142,14 @@ public class ArtistView {
         System.out.println("\n=== ARCHIVE Artist ===");
         displayAllArtists();
         int id = promptForInt("Enter artist ID to archive: ");
+        if (!confirm("Archive artist ID " + id + "?")) {
+            return;
+        }
 
         boolean archived = artistService.archiveArtist(id);
         if (archived) {
             System.out.println("Artist ID " + id + " archived successfully!");
+            displayAllArtists();
         } else {
             System.out.println("No artist archived (check ID or input).");
         }
@@ -158,6 +168,7 @@ public class ArtistView {
         boolean restored = artistService.restoreArtist(id);
         if (restored) {
             System.out.println("Artist ID " + id + " restored successfully!");
+            displayAllArtists();
         } else {
             System.out.println("No archived artist restored (check ID or input).");
         }
@@ -211,6 +222,20 @@ public class ArtistView {
             return text.substring(0, maxLength);
         }
         return text.substring(0, maxLength - 3) + "...";
+    }
+
+    private boolean confirm(String question) {
+        System.out.print(question + " (Y/N): ");
+        boolean yes = scanner.nextLine().trim().equalsIgnoreCase("Y");
+        if (!yes) {
+            System.out.println("Cancelled. No changes made.");
+        }
+        return yes;
+    }
+
+    private void clearScreen() {
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
     }
 
     private void pressEnterToContinue() {

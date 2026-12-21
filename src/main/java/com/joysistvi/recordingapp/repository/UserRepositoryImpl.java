@@ -199,6 +199,31 @@ public class UserRepositoryImpl implements UserRepository {
         return users;
     }
 
+    // Duplicate checks include archived accounts
+    @Override
+    public boolean existsByUsername(String username, int excludeId) {
+        return exists("SELECT 1 FROM users WHERE username = ? AND id <> ?", username, excludeId);
+    }
+
+    @Override
+    public boolean existsByEmail(String email, int excludeId) {
+        return exists("SELECT 1 FROM users WHERE email = ? AND id <> ?", email, excludeId);
+    }
+
+    private boolean exists(String query, String value, int excludeId) {
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement prep = conn.prepareStatement(query)) {
+            prep.setString(1, value);
+            prep.setInt(2, excludeId);
+            try (ResultSet rs = prep.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            System.out.println("Repository Error (exists): " + e.getMessage());
+            return false;
+        }
+    }
+
     // Sa UserRepositoryImpl (JDBC)
     @Override
     public User findById(int id) {

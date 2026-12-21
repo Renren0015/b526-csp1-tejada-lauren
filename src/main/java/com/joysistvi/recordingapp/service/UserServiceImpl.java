@@ -32,8 +32,13 @@ public class UserServiceImpl implements UserService {
             System.out.println("Validation Error: Password must be at least 6 characters.");
             return false;
         }
-        if (userRepository.findByUsername(username.trim()) != null) {
+        if (userRepository.existsByUsername(username.trim(), 0)) {
             System.out.println("Validation Error: Username already exists.");
+            return false;
+        }
+
+        if (userRepository.existsByEmail(email.trim(), 0)) {
+            System.out.println("Validation Error: Email already exists.");
             return false;
         }
 
@@ -62,9 +67,12 @@ public class UserServiceImpl implements UserService {
             return false;
         }
 
-        User usernameOwner = userRepository.findByUsername(username.trim());
-        if (usernameOwner != null && usernameOwner.getId() != id) {
+        if (userRepository.existsByUsername(username.trim(), id)) {
             System.out.println("Validation Error: Username already exists.");
+            return false;
+        }
+        if (userRepository.existsByEmail(email.trim(), id)) {
+            System.out.println("Validation Error: Email already exists.");
             return false;
         }
 
@@ -130,8 +138,12 @@ public class UserServiceImpl implements UserService {
             return null;
         }
 
-        if (BCrypt.checkpw(rawPassword, existing.getPassword())) {
-            return existing;
+        try {
+            if (BCrypt.checkpw(rawPassword, existing.getPassword())) {
+                return existing;
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("This account has an invalid stored password. Ask an admin to reset it.");
         }
         return null;
     }

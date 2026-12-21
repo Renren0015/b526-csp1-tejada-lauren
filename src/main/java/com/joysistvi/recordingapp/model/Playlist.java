@@ -7,6 +7,9 @@ public class Playlist {
     private boolean archived;
 
     public Playlist(int id, String name, int userId) {
+        this.id = id;
+        this.name = name;
+        this.userId = userId;
     }
 
     public Playlist(int id, String name, int userId, boolean archived) {

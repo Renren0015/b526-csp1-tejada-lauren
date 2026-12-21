@@ -83,7 +83,7 @@ public class App {
             pressEnterToContinue();
 
             if ("ADMIN".equalsIgnoreCase(currentUser.getRole())) {
-                adminDashboard();
+                adminDashboard(currentUser);
             } else {
                 userDashboard(currentUser);
             }
@@ -114,7 +114,7 @@ public class App {
                 }
                 case 3 -> {
                     clearScreen();
-                    playlistView.handleViewUserPlaylists(currentUser.getId());
+                    playlistView.handleUserMenu(currentUser.getId());
                 }
                 case 4 -> {
                     clearScreen();
@@ -132,7 +132,7 @@ public class App {
         }
     }
 
-    private void adminDashboard() {
+    private void adminDashboard(User currentUser) {
         while (true) {
             clearScreen();
             System.out.println("\n=== ADMIN DASHBOARD ===");
@@ -141,6 +141,8 @@ public class App {
             System.out.println("3. Albums Management");
             System.out.println("4. Playlist Management");
             System.out.println("5. Users Management");
+            System.out.println("6. My Playlist");
+            System.out.println("7. Add / Remove Songs in My Playlist");
             System.out.println("0. Logout");
 
             int choice = promptForInt("Choice: ");
@@ -164,8 +166,10 @@ public class App {
                 }
                 case 5 -> {
                     clearScreen();
-                    userView.handleMenu();
+                    userView.handleMenu(currentUser.getId());
                 }
+                case 6 -> playlistView.handleUserMenu(currentUser.getId());
+                case 7 -> playlistView.handleManageSongsInPlaylist(currentUser.getId());
                 case 0 -> {
                     return;
                 }
@@ -214,8 +218,8 @@ public class App {
     }
 
     private User showAuthMenuAndAuthenticate() {
-        clearScreen();
         while (true) {
+            clearScreen();
             System.out.println("\n=== RECORDING STUDIO APP ===");
             System.out.println("1. Login");
             System.out.println("2. Register Account");
@@ -236,7 +240,7 @@ public class App {
                     userView.promptCreateUser();
                     pressEnterToContinue();
                     break;
-                case 0:
+                case 3:
                     return null;
                 default:
                     System.out.println("Invalid option. Please try again.");

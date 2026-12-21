@@ -153,6 +153,10 @@ public class PlaylistServiceImpl implements PlaylistService {
             System.out.println("Validation Error: Song ID must be positive.");
             return false;
         }
+        if (playlistRepository.findSongsByPlaylistId(playlistId).stream().anyMatch(s -> s.getId() == songId)) {
+            System.out.println("Validation Error: That song is already in the playlist.");
+            return false;
+        }
         return playlistRepository.addSongToPlaylist(playlistId, songId);
     }
 
