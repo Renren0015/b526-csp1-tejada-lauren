@@ -24,7 +24,6 @@ public class SongView {
             System.out.println("5. Archive Song");
             System.out.println("6. Restore Song");
             System.out.println("7. Delete Song");
-            System.out.println("8. View Archived Songs");
             System.out.println("0. Back");
 
             int choice = promptForInt("Choose an option: ");
@@ -57,10 +56,6 @@ public class SongView {
                     promptDeleteSong();
                     pressEnterToContinue();
                     break;
-                case 8:
-                    displayArchivedSongs();
-                    pressEnterToContinue();
-                    break;
                 case 0:
                     return;
                 default:
@@ -75,8 +70,10 @@ public class SongView {
         printSongListTable("----- Active Songs -----", songService.getAllActiveSongs());
     }
 
-    public void displayArchivedSongs() {
-        printSongListTable("----- Archived Songs -----", songService.getAllArchivedSongs());
+    public List<Song> displayArchivedSongs() {
+        List<Song> archivedSongs = songService.getAllArchivedSongs();
+        printSongListTable("----- Archived Songs -----", archivedSongs);
+        return archivedSongs;
     }
 
     public void promptCreateSong() {
@@ -112,10 +109,11 @@ public class SongView {
         String length = promptOptionalString("Length (e.g. 03:45)", existingSong.getLength());
         int albumId = promptOptionalInt("Album ID", existingSong.getAlbumId());
 
-        if (songService.updateSong(id, title, genre, length, albumId)) {
+        boolean updated = songService.updateSong(id, title, genre, length, albumId);
+        if (updated) {
             System.out.println("Song updated successfully.");
         } else {
-            System.out.println("Failed to update song.");
+            System.out.println("Song update failed.");
         }
     }
 
@@ -139,12 +137,11 @@ public class SongView {
 
     public void promptRestoreSong() {
         System.out.println("\n--- Restore Song ---");
-        List<Song> archived = songService.getAllArchivedSongs();
-        if (archived == null || archived.isEmpty()) {
-            System.out.println("There are no archived songs to restore.");
+        List<Song> archived = displayArchivedSongs();
+        if (archived.isEmpty()) {
+            System.out.println("No archived songs found.");
             return;
         }
-        displayArchivedSongs();
         int id = promptForInt("Enter song ID to restore: ");
         if (songService.restoreSong(id)) {
             System.out.println("Song restored successfully.");
@@ -164,14 +161,14 @@ public class SongView {
         }
     }
 
-    // For String fields: blank / Enter = keep current value
+    // Para sa String fields: blank / Enter = retain current value
     private String promptOptionalString(String label, String currentValue) {
         System.out.print(label + " [" + currentValue + "] (Enter to keep): ");
         String input = scanner.nextLine().trim();
         return input.isEmpty() ? currentValue : input;
     }
 
-    // For int fields: blank / Enter = keep current value
+    // Para sa int fields (hal. length, releaseYear, ID): blank / Enter = retain current value
     private int promptOptionalInt(String label, int currentValue) {
         while (true) {
             System.out.print(label + " [" + currentValue + "] (Enter to keep): ");

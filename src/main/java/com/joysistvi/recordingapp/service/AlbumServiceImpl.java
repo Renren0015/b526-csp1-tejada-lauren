@@ -2,17 +2,14 @@ package com.joysistvi.recordingapp.service;
 
 import com.joysistvi.recordingapp.model.Album;
 import com.joysistvi.recordingapp.repository.AlbumRepository;
-import com.joysistvi.recordingapp.repository.ArtistRepository;
 import java.util.ArrayList;
 import java.util.List;
 
 public class AlbumServiceImpl implements AlbumService {
     private final AlbumRepository albumRepository;
-    private final ArtistRepository artistRepository;
 
-    public AlbumServiceImpl(AlbumRepository albumRepository, ArtistRepository artistRepository) {
+    public AlbumServiceImpl(AlbumRepository albumRepository) {
         this.albumRepository = albumRepository;
-        this.artistRepository = artistRepository;
     }
 
     @Override
@@ -30,10 +27,6 @@ public class AlbumServiceImpl implements AlbumService {
         if (!isValidAlbumInput(name, year, artistId)) {
             return false;
         }
-        if (artistRepository.findById(artistId) == null) {
-            System.out.println("Validation Error: Selected artist does not exist or is archived.");
-            return false;
-        }
         return albumRepository.save(new Album(name.trim(), year, artistId));
     }
 
@@ -44,10 +37,6 @@ public class AlbumServiceImpl implements AlbumService {
             return false;
         }
         if (!isValidAlbumInput(name, year, artistId)) {
-            return false;
-        }
-        if (artistRepository.findById(artistId) == null) {
-            System.out.println("Validation Error: Selected artist does not exist or is archived.");
             return false;
         }
         Album album = new Album(id, name.trim(), year, artistId, null);
@@ -92,10 +81,10 @@ public class AlbumServiceImpl implements AlbumService {
         return results != null ? results : new ArrayList<>();
     }
 
+    // Sa AlbumServiceImpl
     @Override
     public Album getAlbumById(int id) {
         if (id <= 0) {
-            System.out.println("Validation Error: Album ID must be greater than 0.");
             return null;
         }
         return albumRepository.findById(id);

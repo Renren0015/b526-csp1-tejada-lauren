@@ -19,10 +19,11 @@ public class SongRepositoryImpl implements SongRepository {
     @Override
     public List<Song> findAllActive() {
         List<Song> songs = new ArrayList<>();
-        String query = "SELECT s.id, s.title, s.genre, s.length, s.album_id, s.is_archived, al.name AS album_name " +
+        String query = "SELECT s.id, s.title, s.genre, s.length, s.album_id, al.name AS album_name, s.is_archived " +
                 "FROM songs s " +
                 "JOIN albums al ON s.album_id = al.id " +
-                "WHERE s.is_archived = 0 " +
+                "JOIN artists ar ON al.artist_id = ar.id " +
+                "WHERE s.is_archived = 0 AND al.is_archived = 0 AND ar.is_archived = 0 " +
                 "ORDER BY s.id ASC";
 
         try (Connection conn = dbConnection.connect();
@@ -30,7 +31,15 @@ public class SongRepositoryImpl implements SongRepository {
              ResultSet rs = prep.executeQuery()) {
 
             while (rs.next()) {
-                songs.add(mapRow(rs));
+                songs.add(new Song(
+                        rs.getInt("id"),
+                        rs.getString("title"),
+                        rs.getString("genre"),
+                        rs.getString("length"),
+                        rs.getInt("album_id"),
+                        rs.getString("album_name"),
+                        rs.getBoolean("is_archived")
+                ));
             }
         } catch (SQLException e) {
             System.out.println("Repository Error (findAllActive): " + e.getMessage());
@@ -41,7 +50,7 @@ public class SongRepositoryImpl implements SongRepository {
     @Override
     public List<Song> findAllArchived() {
         List<Song> songs = new ArrayList<>();
-        String query = "SELECT s.id, s.title, s.genre, s.length, s.album_id, s.is_archived, al.name AS album_name " +
+        String query = "SELECT s.id, s.title, s.genre, s.length, s.album_id, al.name AS album_name, s.is_archived " +
                 "FROM songs s " +
                 "JOIN albums al ON s.album_id = al.id " +
                 "WHERE s.is_archived = 1 " +
@@ -52,7 +61,15 @@ public class SongRepositoryImpl implements SongRepository {
              ResultSet rs = prep.executeQuery()) {
 
             while (rs.next()) {
-                songs.add(mapRow(rs));
+                songs.add(new Song(
+                        rs.getInt("id"),
+                        rs.getString("title"),
+                        rs.getString("genre"),
+                        rs.getString("length"),
+                        rs.getInt("album_id"),
+                        rs.getString("album_name"),
+                        rs.getBoolean("is_archived")
+                ));
             }
         } catch (SQLException e) {
             System.out.println("Repository Error (findAllArchived): " + e.getMessage());
@@ -62,9 +79,7 @@ public class SongRepositoryImpl implements SongRepository {
 
     @Override
     public boolean save(Song song) {
-        // SELECT ... FROM albums inserts a row only when the album exists
-        String query = "INSERT INTO songs (title, genre, length, album_id) " +
-                "SELECT ?, ?, ?, id FROM albums WHERE id = ?";
+        String query = "INSERT INTO songs (title, genre, length, album_id) VALUES (?, ?, ?, ?)";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement prep = conn.prepareStatement(query)) {
@@ -73,11 +88,7 @@ public class SongRepositoryImpl implements SongRepository {
             prep.setString(2, song.getGenre());
             prep.setString(3, song.getLength());
             prep.setInt(4, song.getAlbumId());
-            boolean saved = prep.executeUpdate() > 0;
-            if (!saved) {
-                System.out.println("Repository Error (save): Album ID " + song.getAlbumId() + " does not exist.");
-            }
-            return saved;
+            return prep.executeUpdate() > 0;
         } catch (SQLException e) {
             System.out.println("Repository Error (save): " + e.getMessage());
             return false;
@@ -86,8 +97,7 @@ public class SongRepositoryImpl implements SongRepository {
 
     @Override
     public boolean update(Song song) {
-        String query = "UPDATE songs SET title = ?, genre = ?, length = ?, album_id = ? " +
-                "WHERE id = ? AND EXISTS (SELECT 1 FROM albums WHERE id = ?)";
+        String query = "UPDATE songs SET title = ?, genre = ?, length = ?, album_id = ? WHERE id = ? AND is_archived = 0";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement prep = conn.prepareStatement(query)) {
@@ -97,13 +107,7 @@ public class SongRepositoryImpl implements SongRepository {
             prep.setString(3, song.getLength());
             prep.setInt(4, song.getAlbumId());
             prep.setInt(5, song.getId());
-            prep.setInt(6, song.getAlbumId());
-            boolean updated = prep.executeUpdate() > 0;
-            if (!updated) {
-                System.out.println("Repository Error (update): Song ID " + song.getId()
-                        + " or Album ID " + song.getAlbumId() + " does not exist.");
-            }
-            return updated;
+            return prep.executeUpdate() > 0;
         } catch (SQLException e) {
             System.out.println("Repository Error (update): " + e.getMessage());
             return false;
@@ -158,10 +162,11 @@ public class SongRepositoryImpl implements SongRepository {
     @Override
     public List<Song> searchByTitle(String keyword) {
         List<Song> songs = new ArrayList<>();
-        String query = "SELECT s.id, s.title, s.genre, s.length, s.album_id, s.is_archived, al.name AS album_name " +
+        String query = "SELECT s.id, s.title, s.genre, s.length, s.album_id, al.name AS album_name, s.is_archived " +
                 "FROM songs s " +
                 "JOIN albums al ON s.album_id = al.id " +
-                "WHERE s.is_archived = 0 AND s.title LIKE ? " +
+                "JOIN artists ar ON al.artist_id = ar.id " +
+                "WHERE s.is_archived = 0 AND al.is_archived = 0 AND ar.is_archived = 0 AND s.title LIKE ? " +
                 "ORDER BY s.id ASC";
 
         try (Connection conn = dbConnection.connect();
@@ -170,7 +175,15 @@ public class SongRepositoryImpl implements SongRepository {
             prep.setString(1, "%" + keyword + "%");
             try (ResultSet rs = prep.executeQuery()) {
                 while (rs.next()) {
-                    songs.add(mapRow(rs));
+                    songs.add(new Song(
+                            rs.getInt("id"),
+                            rs.getString("title"),
+                            rs.getString("genre"),
+                            rs.getString("length"),
+                            rs.getInt("album_id"),
+                            rs.getString("album_name"),
+                            rs.getBoolean("is_archived")
+                    ));
                 }
             }
         } catch (SQLException e) {
@@ -179,37 +192,41 @@ public class SongRepositoryImpl implements SongRepository {
         return songs;
     }
 
+    // Sa SongRepositoryImpl (JDBC)
     @Override
     public Song findById(int id) {
-        String query = "SELECT s.id, s.title, s.genre, s.length, s.album_id, s.is_archived, al.name AS album_name " +
-                "FROM songs s " +
-                "LEFT JOIN albums al ON s.album_id = al.id " +
-                "WHERE s.id = ?";
-
+        String sql = "SELECT s.* FROM songs s " +
+                "JOIN albums al ON s.album_id = al.id " +
+                "JOIN artists ar ON al.artist_id = ar.id " +
+                "WHERE s.id = ? AND s.is_archived = 0 AND al.is_archived = 0 AND ar.is_archived = 0";
         try (Connection conn = dbConnection.connect();
-             PreparedStatement prep = conn.prepareStatement(query)) {
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-            prep.setInt(1, id);
-            try (ResultSet rs = prep.executeQuery()) {
+            stmt.setInt(1, id);
+            try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return mapRow(rs);
+                    return mapRowToSong(rs);
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Repository Error (findById): " + e.getMessage());
+            System.out.println("Error finding song by ID: " + e.getMessage());
         }
         return null;
     }
 
-    private Song mapRow(ResultSet rs) throws SQLException {
-        return new Song(
-                rs.getInt("id"),
-                rs.getString("title"),
-                rs.getString("genre"),
-                rs.getString("length"),
-                rs.getInt("album_id"),
-                rs.getString("album_name"),
-                rs.getInt("is_archived") == 1
-        );
+    private Song mapRowToSong(ResultSet rs) throws SQLException {
+        Song song = new Song();
+        song.setId(rs.getInt("id"));
+        song.setTitle(rs.getString("title"));
+        song.setGenre(rs.getString("genre"));
+        song.setLength(rs.getString("length"));
+        song.setAlbumId(rs.getInt("album_id"));
+        song.setArchived(rs.getBoolean("is_archived"));
+
+
+        // Kung naka-JOIN sa albums table ang query mo at may alias na album_name:
+        // song.setAlbumName(rs.getString("album_name"));
+
+        return song;
     }
 }

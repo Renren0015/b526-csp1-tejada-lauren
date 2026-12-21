@@ -14,16 +14,16 @@ public class Song {
     }
 
     public Song(int id, String title, String genre, String length, int albumId, String albumName) {
+        this(id, title, genre, length, albumId, albumName, false);
+    }
+
+    public Song(int id, String title, String genre, String length, int albumId, String albumName, boolean archived) {
         this.id = id;
         this.title = title;
         this.genre = genre;
         this.length = length;
         this.albumId = albumId;
         this.albumName = albumName;
-    }
-
-    public Song(int id, String title, String genre, String length, int albumId, String albumName, boolean archived) {
-        this(id, title, genre, length, albumId, albumName);
         this.archived = archived;
     }
 
@@ -84,6 +84,10 @@ public class Song {
         this.albumName = albumName;
     }
 
+    public boolean getArchived() {
+        return archived;
+    }
+
     public boolean isArchived() {
         return archived;
     }
@@ -91,4 +95,6 @@ public class Song {
     public void setArchived(boolean archived) {
         this.archived = archived;
     }
+
+
 }
